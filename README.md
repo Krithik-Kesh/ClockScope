@@ -1,80 +1,121 @@
-# ClockScope
+<h1 align="center">ClockScope</h1>
+<p align="center"><strong>One clock pulse out of place. Can a tiny neural network spot it?</strong></p>
+<p align="center">
+  Classify eight cycles of a simulated digital clock, speed up inference in C++, and verify the arithmetic in SystemVerilog.
+</p>
+<p align="center">
+  <a href="#try-it">Quick start</a> ·
+  <a href="#read-the-waveforms">Waveforms</a> ·
+  <a href="#inside-the-kernel">Kernel design</a> ·
+  <a href="#benchmark-results">Benchmarks</a> ·
+  <a href="#verify-the-hardware">RTL verification</a>
+</p>
 
-Classify a digital clock capture using a tiny PyTorch network, then replay its
-first layer in C++ and SystemVerilog. Because each input sample is either
-−1 or +1, the hardware can add or subtract a weight without a multiplier.
+<p align="center">
+  <img src="docs/traces.svg" width="760" alt="Five simulated clock traces. In period five, the normal pulse stays intact, disappears, shrinks, gains a second pulse, or arrives late.">
+</p>
 
-## Run
+---
 
-Tested on Intel macOS with Python 3.12, Apple Clang 16 and Icarus Verilog 12.
-With uv, make, a C++17 compiler and Icarus Verilog installed, run from this directory:
+## Try it
+
+With Python 3.12, uv, Make and a C++17 compiler installed, run these commands from the project directory.
 
 ```sh
 uv venv --python 3.12
 uv pip install -r requirements.txt
-make check
-```
-
-Use `make train` to regenerate the checkpoint, C++ header and test vectors.
-Use `make build/scope` for just the classifier. The compiled CLI needs only
-the C++ runtime and accepts one 128-character binary string per line.
-
-```sh
+make build/scope
 build/scope < build/examples.txt
 ```
 
-Each line represents eight aligned periods of 16 samples. A normal high pulse
-starts at index 1–3 and lasts 7–9 samples, fixed within a capture.
-A fault changes one randomly selected period.
+The first build trains the model and embeds its weights in the executable. After that, the classifier runs without Python. Each line of output describes one capture.
 
-| Output | Change |
+```text
+late
+extra
+runt
+late
+clean
+```
+
+**Try removing a pulse.** This example sends a normal trace followed by the same trace with the fifth pulse missing.
+
+```sh
+python3 - <<'PY' | build/scope
+pulse = "0011111111000000"
+print(pulse * 8)
+print(pulse * 4 + "0" * 16 + pulse * 3)
+PY
+```
+
+## Read the waveforms
+
+Each input line contains **128 binary samples** split into eight periods of 16 samples. A normal pulse starts at index 1, 2 or 3 and stays high for 7–9 samples. Its position and width stay constant across the capture.
+
+The chart highlights period five for comparison. During training, a fault can appear in any one period.
+
+| Prediction | What changes in that period |
 |---|---|
-| clean | None |
-| missing | Remove the pulse |
-| runt | Shorten to two samples |
-| extra | Add a second pulse at indices 13 and 14 |
-| late | Delay the pulse by four samples |
+| `clean` | The pulse matches its neighbors. |
+| `missing` | The signal stays low throughout. |
+| `runt` | The pulse lasts only two samples. |
+| `extra` | A second pulse appears at indices 13 and 14. |
+| `late` | The pulse starts four samples late. |
 
-## Experiment
+ClockScope works with simulated waveforms. It does not read your CPU’s electrical clock. The separate [timing experiment](collect_timing.py) measures a local program’s execution time and contributes no training data to this classifier.
 
-[train.py](train.py) trains a 128 → 64 → 5 ReLU MLP for 24 epochs on 15,000
-balanced synthetic captures with 0.2% independent bit flips. Each hidden
-neuron gets its own symmetric INT8 weight scale. Biases and the final
-projection remain FP32. The first weight matrix shrinks from 32,768 bytes
-to 8,448 bytes including scales. This excludes the rest of the model.
+## Inside the kernel
 
-| Test bit flip rate | PyTorch FP32 accuracy | Hybrid accuracy | Prediction agreement |
+> What happens to a neural network’s multiplications when every input is either −1 or +1?
+
+Each weight contributes either its own value or its negative. That lets the CPU and the simulated circuit compute the same first-layer sum using different strategies.
+
+- **Train in PyTorch.** A 128 → 64 → 5 network learns from 15,000 balanced synthetic captures over 24 epochs. Training flips 0.2% of bits at random.
+- **Compress the weights.** Each hidden neuron gets its own INT8 scale. The first weight matrix shrinks from **32,768 to 8,448 bytes** including scales. Biases and the output layer stay in FP32.
+- **Process 16 samples at once.** The SSE2 kernel conditionally negates 16 weights per step and widens them before adding. A scalar fallback handles machines without SSE2.
+- **Skip the hidden buffer.** As each sum becomes available, the kernel applies scaling, bias and ReLU, then immediately updates all five output scores.
+
+[Training and export](train.py) · [C++ inference and benchmark](scope.cpp) · [SystemVerilog accumulator](neuron.sv)
+
+## Benchmark results
+
+On an Intel Mac, the hybrid kernel took **0.85 µs per capture** in one run, about **13.6× faster** than the project's straightforward FP32 C++ loop.
+
+| C++ implementation | Median time per capture |
+|---|---:|
+| FP32 with ordered accumulation | 11.52 µs |
+| INT8 first layer with SSE2 and FP32 output | **0.85 µs** |
+
+The benchmark takes the median of 11 passes over 2,500 in-memory captures. Both paths use the same fused output loop and select the highest score. Timing excludes parsing and file I/O. The comparison measures the combined effects of quantization, SIMD and signed inputs. It does not measure performance against optimized BLAS or PyTorch.
+
+### How much accuracy survives quantization?
+
+| Random bit flips | PyTorch FP32 accuracy | Hybrid accuracy | Predictions agree |
 |---|---:|---:|---:|
 | 0% | 100% | 100% | 100% |
 | 1% | 96.60% | 96.60% | 99.92% |
 | 3% | 87.88% | 87.88% | 100% |
 
-Each row uses 2,500 captures from a separate evaluation seed. The generator
-has few possible base waveforms, so identical patterns can recur across
-training and evaluation. These results measure noise tolerance within this
-simulator. Real captures, drifting periods and simultaneous faults are untested.
+At 1% noise, the two models disagreed on **two of 2,500 captures** and still got the same total number right.
 
-## Kernel and verification
+Each row uses 2,500 synthetic captures with a separate evaluation seed. The generator can repeat base patterns across training and evaluation. Real captures, drifting periods and simultaneous faults remain untested.
 
-[scope.cpp](scope.cpp) conditionally negates 16 signed bytes at once with
-SSE2, widens before accumulation and fuses scaling, bias, ReLU and output
-updates. Excluding −128 ensures negation fits in a byte. Even the largest
-possible absolute sum is only 128 × 127 = 16,256. Other architectures use
-a scalar fallback.
+## Verify the hardware
 
-On the development Mac, median time per trace over 11 passes of 2,500
-in-memory traces was **11.52 µs FP32 vs 0.85 µs hybrid**. Both use the same
-fused output loop and include finding the largest logit. Timing excludes
-parsing and file I/O. The baseline is a straightforward C++ floating-point
-loop with ordered accumulation. The comparison combines SIMD, smaller weights
-and bipolar arithmetic. It does not establish a speedup over optimized BLAS
-or PyTorch.
+Install Icarus Verilog, then run the full suite. The reference run used Icarus Verilog 12 and Apple Clang 16 on Intel macOS.
 
-- C++ checks all 160,000 first-layer sums against NumPy INT32 and both
-  sets of logits against their respective references at 0.001 absolute
-  tolerance. Observed maximum absolute error was 0.00000573 or less.
-- [neuron.sv](neuron.sv) computes one first-layer sum every 128 valid
-  cycles. [replay.sv](replay.sv) injects stalls and checks completion timing
-  and exact sums for 5 captures × 64 neurons. This is RTL simulation of the
-  accumulator only. No FPGA timing or power measurements were made.
-# ClockScope
+```sh
+make check
+```
+
+| Check | Reference result |
+|---|---|
+| C++ first-layer sums against NumPy INT32 | 160,000 exact matches |
+| C++ output scores against floating-point and hybrid references | Maximum absolute error below 0.000006, tolerance 0.001 |
+| RTL sums and completion timing with injected stalls | 320 outputs passed |
+
+[The accumulator](neuron.sv) adds or subtracts one weight per valid cycle. After 128 valid cycles it emits a result. The largest possible magnitude is 128 × 127 = 16,256, which fits in a signed 16-bit register.
+
+[The testbench](replay.sv) replays five captures across all 64 hidden neurons and pauses the input to check that the circuit waits for valid samples. This verifies the first-layer accumulator in simulation. Full-network FPGA deployment and power measurements remain open work.
+
+Use `make train` to regenerate the checkpoint, C++ header and test vectors. Run `make check` afterward to rebuild and verify the new weights.

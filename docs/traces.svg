@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 370" width="900" height="370">
+<title>Five simulated traces with changes in the fifth clock period</title>
+<rect width="900" height="370" rx="18" fill="#0c1524"/>
+<g font-family="monospace" font-size="16" fill="#daebff">
+<text x="30" y="38" font-weight="bold">CLOCKSCOPE</text>
+<text x="866" y="38" text-anchor="end" fill="#a7bcd6">128 samples  /  8 periods</text>
+<rect x="506" y="62" width="90" height="270" rx="6" fill="#392e28"/>
+<path d="M146 62v270" stroke="#36465b" stroke-dasharray="3 5"/>
+<path d="M236 62v270" stroke="#36465b" stroke-dasharray="3 5"/>
+<path d="M326 62v270" stroke="#36465b" stroke-dasharray="3 5"/>
+<path d="M416 62v270" stroke="#36465b" stroke-dasharray="3 5"/>
+<path d="M506 62v270" stroke="#36465b" stroke-dasharray="3 5"/>
+<path d="M596 62v270" stroke="#36465b" stroke-dasharray="3 5"/>
+<path d="M686 62v270" stroke="#36465b" stroke-dasharray="3 5"/>
+<path d="M776 62v270" stroke="#36465b" stroke-dasharray="3 5"/>
+<path d="M866 62v270" stroke="#36465b" stroke-dasharray="3 5"/>
+<text x="30" y="94">Clean</text>
+<path d="M146 100H157.25v-25H202.25v25H236" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M236 100H247.25v-25H292.25v25H326" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M326 100H337.25v-25H382.25v25H416" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M416 100H427.25v-25H472.25v25H506" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M506 100H517.25v-25H562.25v25H596" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M596 100H607.25v-25H652.25v25H686" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M686 100H697.25v-25H742.25v25H776" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M776 100H787.25v-25H832.25v25H866" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<text x="30" y="148">Missing</text>
+<path d="M146 154H157.25v-25H202.25v25H236" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M236 154H247.25v-25H292.25v25H326" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M326 154H337.25v-25H382.25v25H416" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M416 154H427.25v-25H472.25v25H506" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M506 154H596" fill="none" stroke="#ffba70" stroke-width="3" stroke-linejoin="round"/>
+<path d="M596 154H607.25v-25H652.25v25H686" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M686 154H697.25v-25H742.25v25H776" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M776 154H787.25v-25H832.25v25H866" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<text x="30" y="202">Runt</text>
+<path d="M146 208H157.25v-25H202.25v25H236" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M236 208H247.25v-25H292.25v25H326" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M326 208H337.25v-25H382.25v25H416" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M416 208H427.25v-25H472.25v25H506" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M506 208H517.25v-25H528.5v25H596" fill="none" stroke="#ffba70" stroke-width="3" stroke-linejoin="round"/>
+<path d="M596 208H607.25v-25H652.25v25H686" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M686 208H697.25v-25H742.25v25H776" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M776 208H787.25v-25H832.25v25H866" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<text x="30" y="256">Extra</text>
+<path d="M146 262H157.25v-25H202.25v25H236" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M236 262H247.25v-25H292.25v25H326" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M326 262H337.25v-25H382.25v25H416" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M416 262H427.25v-25H472.25v25H506" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M506 262H517.25v-25H562.25v25H579.125v-25H590.375v25H596" fill="none" stroke="#ffba70" stroke-width="3" stroke-linejoin="round"/>
+<path d="M596 262H607.25v-25H652.25v25H686" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M686 262H697.25v-25H742.25v25H776" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M776 262H787.25v-25H832.25v25H866" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<text x="30" y="310">Late</text>
+<path d="M146 316H157.25v-25H202.25v25H236" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M236 316H247.25v-25H292.25v25H326" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M326 316H337.25v-25H382.25v25H416" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M416 316H427.25v-25H472.25v25H506" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M506 316H539.75v-25H584.75v25H596" fill="none" stroke="#ffba70" stroke-width="3" stroke-linejoin="round"/>
+<path d="M596 316H607.25v-25H652.25v25H686" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M686 316H697.25v-25H742.25v25H776" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<path d="M776 316H787.25v-25H832.25v25H866" fill="none" stroke="#58e2ce" stroke-width="3" stroke-linejoin="round"/>
+<text x="551" y="355" fill="#ffba70" text-anchor="middle">Period 5</text></g></svg>
